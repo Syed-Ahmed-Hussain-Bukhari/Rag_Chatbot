@@ -5,25 +5,20 @@ from qdrant_client import QdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct
 import cohere
 
-# -------------------------------------
-# CONFIG
-# -------------------------------------
-# Your Deployment Link:
+
 SITEMAP_URL = "https://physicalhumanoidaitextbook.vercel.app/sitemap.xml"
 COLLECTION_NAME = "humanoid_ai_book"
 
 cohere_client = cohere.Client("key-here")
 EMBED_MODEL = "embed-english-v3.0"
 
-# Connect to Qdrant Cloud
+
 qdrant = QdrantClient(
     url="url-here",
     api_key="here-key" 
 )
 
-# -------------------------------------
-# Step 1 — Extract URLs from sitemap
-# -------------------------------------
+
 def get_all_urls(sitemap_url):
     xml = requests.get(sitemap_url).text
     root = ET.fromstring(xml)
@@ -41,9 +36,6 @@ def get_all_urls(sitemap_url):
     return urls
 
 
-# -------------------------------------
-# Step 2 — Download page + extract text
-# -------------------------------------
 def extract_text_from_url(url):
     html = requests.get(url).text
     text = trafilatura.extract(html)
@@ -54,9 +46,7 @@ def extract_text_from_url(url):
     return text
 
 
-# -------------------------------------
-# Step 3 — Chunk the text
-# -------------------------------------
+
 def chunk_text(text, max_chars=1200):
     chunks = []
     while len(text) > max_chars:
@@ -69,9 +59,6 @@ def chunk_text(text, max_chars=1200):
     return chunks
 
 
-# -------------------------------------
-# Step 4 — Create embedding
-# -------------------------------------
 def embed(text):
     response = cohere_client.embed(
         model=EMBED_MODEL,
@@ -81,9 +68,7 @@ def embed(text):
     return response.embeddings[0]  # Return the first embedding
 
 
-# -------------------------------------
-# Step 5 — Store in Qdrant
-# -------------------------------------
+
 def create_collection():
     print("\nCreating Qdrant collection...")
     qdrant.recreate_collection(
@@ -113,9 +98,6 @@ def save_chunk_to_qdrant(chunk, chunk_id, url):
     )
 
 
-# -------------------------------------
-# MAIN INGESTION PIPELINE
-# -------------------------------------
 def ingest_book():
     urls = get_all_urls(SITEMAP_URL)
 
