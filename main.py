@@ -9,7 +9,7 @@ import cohere
 # CONFIG
 # -------------------------------------
 # Your Deployment Link:
-SITEMAP_URL = ""
+SITEMAP_URL = "https://physicalhumanoidaitextbook.vercel.app/sitemap.xml"
 COLLECTION_NAME = "humanoid_ai_book"
 
 cohere_client = cohere.Client("key-here")
